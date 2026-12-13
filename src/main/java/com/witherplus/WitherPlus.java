@@ -12,8 +12,10 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.boss.wither.WitherBoss;
+import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.fml.ModContainer;
@@ -35,6 +37,7 @@ public final class WitherPlus {
         WpItems.register(modBus);
         WpLootModifiers.register(modBus);
         modBus.addListener(this::onCommonSetup);
+        modBus.addListener(this::addCreative);
         NeoForge.EVENT_BUS.addListener(this::onEntityJoin);
         NeoForge.EVENT_BUS.addListener(this::onStartTracking);
     }
@@ -80,5 +83,11 @@ public final class WitherPlus {
             wither.setHealth(ratio * wither.getMaxHealth());
         }
         LOGGER.debug("Wither {} joined with attack {} and max health {}", wither.getId(), wither.getAttributeValue(Attributes.ATTACK_DAMAGE), wither.getMaxHealth());
+    }
+
+    private void addCreative(BuildCreativeModeTabContentsEvent event) {
+        if (event.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) {
+            event.accept(WpItems.SPECIAL_WITHER_SKELETON_SKULL);
+        }
     }
 }
