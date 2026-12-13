@@ -23,5 +23,12 @@ versionRange="${minecraft_version_range}"
 ordering="NONE"
 side="BOTH"
 
+[[dependencies.${mod_id}]]
+modId="hpslib"
+type="required"
+versionRange="${hpslib_version_range}"
+ordering="AFTER"
+side="BOTH"
+
 [[mixins]]
 config="witherplus.mixins.json"

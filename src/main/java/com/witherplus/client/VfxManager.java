@@ -77,6 +77,19 @@ public final class VfxManager {
     }
 
     public static void render(RenderLevelStageEvent event) {
+        if (ShaderCompat.active()) {
+            if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES || INSTANCES.isEmpty()) {
+                return;
+            }
+            float partialTick = event.getPartialTick().getGameTimeDeltaPartialTick(false);
+            Draw.setup(event.getCamera());
+            Draw.beginShaderFrame(event.getPoseStack().last().pose());
+            for (VfxInstance instance : INSTANCES) {
+                instance.render(partialTick);
+            }
+            Draw.endShaderFrame();
+            return;
+        }
         if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_WEATHER) {
             WORLD_VIEW.set(event.getModelViewMatrix());
             worldViewReady = true;
