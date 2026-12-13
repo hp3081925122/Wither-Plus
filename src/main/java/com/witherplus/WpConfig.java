@@ -57,8 +57,8 @@ public final class WpConfig {
     static {
         ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
         b.comment("凋零基础属性").push("wither");
-        ENHANCE_ALL = b.comment("是否启用凋零增强；false 时恢复原版凋零").define("enhanceAll", true);
-        REQUIRE_SPECIAL_SKULL = b.comment("是否要求使用特殊凋零骷髅头召唤才启用增强；默认关闭").define("requireSpecialSkull", false);
+        ENHANCE_ALL = b.comment("是否增强全部凋零（当 requireSpecialSkull 为 false 时生效）；设为 false 则恢复原版凋零 / Enhance all Withers when requireSpecialSkull is false; set false to restore vanilla Wither").define("enhanceAll", true);
+        REQUIRE_SPECIAL_SKULL = b.comment("开启后仅使用炼狱凋零骷髅头召唤的凋零才会启用增强（优先于 enhanceAll）；默认关闭 / If true, only Withers summoned with the Inferno Wither Skeleton Skull are enhanced (takes precedence over enhanceAll)").define("requireSpecialSkull", false);
         ENHANCED_LOOT_TABLE = b.comment("强化版凋零使用的实体战利品表路径；默认使用原版凋零").define("enhancedLootTable", "minecraft:entities/wither");
         MAX_HEALTH = b.comment("凋零最大生命值").defineInRange("maxHealth", 600.0, 1.0, 1000000.0);
         ATTACK_DAMAGE = b.comment("凋零基础攻击力，所有技能伤害 = 基础攻击力 × 技能倍率").defineInRange("attackDamage", 12.0, 0.0, 10000.0);

@@ -57,7 +57,10 @@ public final class WitherBrain {
     }
 
     public boolean active() {
-        return WpConfig.ENHANCE_ALL.get() || (WpConfig.REQUIRE_SPECIAL_SKULL.get() && this.specialSummon);
+        if (WpConfig.REQUIRE_SPECIAL_SKULL.get()) {
+            return this.specialSummon;
+        }
+        return WpConfig.ENHANCE_ALL.get();
     }
 
     public void setSpecialSummon(boolean specialSummon) {
