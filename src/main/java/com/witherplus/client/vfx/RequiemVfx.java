@@ -4,7 +4,6 @@ import com.witherplus.client.CameraShake;
 import com.witherplus.client.Draw;
 import com.witherplus.client.ScreenFx;
 import com.witherplus.client.VfxInstance;
-import com.witherplus.client.VfxManager;
 import com.witherplus.network.VfxPayload;
 import com.witherplus.wither.WpMath;
 import com.witherplus.wither.hazard.CheckerHazard;
@@ -75,7 +74,7 @@ public final class RequiemVfx extends VfxInstance {
             }
         }
         if (this.age == this.ring) {
-            VfxManager.add(new TideVfx(this.center, this.ringSpeed, this.ringRadius, 0.0F, 0.0F, 1.2F, true, this.rgb));
+            this.spawnChild(new TideVfx(this.center, this.ringSpeed, this.ringRadius, 0.0F, 0.0F, 1.2F, true, this.rgb));
             CameraShake.addAt(this.center, 1.0F, this.ringRadius * 1.5F, 14);
         }
     }

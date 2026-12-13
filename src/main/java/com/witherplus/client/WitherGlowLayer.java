@@ -21,7 +21,7 @@ public final class WitherGlowLayer extends RenderLayer<WitherRenderState, Wither
     @Override
     public void submit(PoseStack pose, SubmitNodeCollector collector, int light, WitherRenderState state, float yRot, float xRot) {
         var visual = state.getRenderDataOrDefault(WitherVisualState.KEY, WitherVisualState.NONE);
-        if (!WpConfig.ENABLE_GLOW_LAYER.get() || visual.invisible() || visual.stage() <= 0) return;
+        if (!WpConfig.ENABLE_GLOW_LAYER.get() || visual.invisible() || visual.noAi() || visual.stage() <= 0) return;
         int rgb = WitherStageClient.color(visual.stage());
         float r = ((rgb >> 16) & 255) / 255.0F;
         float g = ((rgb >> 8) & 255) / 255.0F;

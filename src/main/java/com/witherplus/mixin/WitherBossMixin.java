@@ -41,7 +41,7 @@ public abstract class WitherBossMixin extends Monster implements WitherBrainHold
         WitherBrain brain = this.wp$getBrain();
         if (brain.active()) {
             brain.tick();
-        } else if (brain.busy()) {
+        } else if (brain.hasActiveState()) {
             brain.abort();
         }
     }

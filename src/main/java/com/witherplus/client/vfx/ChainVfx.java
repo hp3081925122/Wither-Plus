@@ -53,7 +53,7 @@ public final class ChainVfx extends VfxInstance {
     @Override
     public void render(float partialTick) {
         WitherBoss wither = wither(this.witherId);
-        if (wither == null) {
+        if (wither == null || wither.isNoAi()) {
             return;
         }
         float t = this.time(partialTick);

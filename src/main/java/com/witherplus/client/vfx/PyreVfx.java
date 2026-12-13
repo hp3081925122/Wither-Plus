@@ -3,7 +3,6 @@ package com.witherplus.client.vfx;
 import com.witherplus.client.CameraShake;
 import com.witherplus.client.Draw;
 import com.witherplus.client.VfxInstance;
-import com.witherplus.client.VfxManager;
 import com.witherplus.wither.WpMath;
 import com.witherplus.wither.skill.SoulPyreSkill;
 import net.minecraft.util.Mth;
@@ -39,7 +38,7 @@ public final class PyreVfx extends VfxInstance {
     @Override
     protected void onTick() {
         WitherBoss wither = wither(this.witherId);
-        if (wither == null) {
+        if (wither == null || wither.isNoAi()) {
             return;
         }
         int s = this.age - this.charge;
@@ -51,7 +50,7 @@ public final class PyreVfx extends VfxInstance {
         }
         if (s % SoulPyreSkill.SCORCH_INTERVAL == 0) {
             for (int head = 0; head < 3; head++) {
-                VfxManager.add(new ScorchVfx(this.aim(wither.position(), head, s / (float) this.sweep), 1.8F, 80, this.rgb));
+                this.spawnChild(new ScorchVfx(this.aim(wither.position(), head, s / (float) this.sweep), 1.8F, 80, this.rgb));
             }
         }
     }
@@ -59,7 +58,7 @@ public final class PyreVfx extends VfxInstance {
     @Override
     public void render(float partialTick) {
         WitherBoss wither = wither(this.witherId);
-        if (wither == null) {
+        if (wither == null || wither.isNoAi()) {
             return;
         }
         float t = this.time(partialTick);
