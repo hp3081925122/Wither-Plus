@@ -36,6 +36,9 @@ public final class CrownVfx extends VfxInstance {
     @Override
     public void render(float partialTick) {
         WitherBoss wither = wither(this.witherId);
+        if (wither != null && wither.isNoAi()) {
+            return;
+        }
         float t = this.time(partialTick);
         float alpha = this.fade(partialTick, 8.0F, 6.0F);
         float grow = WpMath.easeOut(t / 15.0F);

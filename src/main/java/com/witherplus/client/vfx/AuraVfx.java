@@ -1,5 +1,7 @@
 package com.witherplus.client.vfx;
 
+import com.witherplus.WitherPlus;
+import com.witherplus.WpConfig;
 import com.witherplus.client.Draw;
 import com.witherplus.client.VfxInstance;
 import com.witherplus.client.WitherStageClient;
@@ -16,6 +18,7 @@ public final class AuraVfx extends VfxInstance {
     private int trailHead;
     private int missing;
     private boolean finished;
+    private boolean noAiSuppressed;
     private float strength;
     private float strengthO;
     private float rage;
@@ -63,6 +66,33 @@ public final class AuraVfx extends VfxInstance {
             return;
         }
         this.missing = 0;
+        // 凋灵处于 NoAI 时暂停常驻光环特效并重置拖尾，解除 NoAI 后恢复
+        if (wither.isNoAi()) {
+            if (!this.noAiSuppressed) {
+                this.noAiSuppressed = true;
+                if (WpConfig.DEBUG_LOGGING.get()) {
+                    WitherPlus.LOGGER.info("Wither {} client aura VFX paused due to NoAI", this.witherId);
+                } else {
+                    WitherPlus.LOGGER.debug("Wither {} client aura VFX paused due to NoAI", this.witherId);
+                }
+            }
+            this.strength = 0.0F;
+            this.strengthO = 0.0F;
+            this.rage = 0.0F;
+            this.rageO = 0.0F;
+            this.awaken = 0.0F;
+            this.awakenO = 0.0F;
+            this.trailCount = 0;
+            return;
+        }
+        if (this.noAiSuppressed) {
+            this.noAiSuppressed = false;
+            if (WpConfig.DEBUG_LOGGING.get()) {
+                WitherPlus.LOGGER.info("Wither {} client aura VFX resumed after NoAI cleared", this.witherId);
+            } else {
+                WitherPlus.LOGGER.debug("Wither {} client aura VFX resumed after NoAI cleared", this.witherId);
+            }
+        }
         int stage = WitherStageClient.stage(this.witherId);
         float targetStrength = 0.0F;
         if (stage >= 1 && wither.isAlive()) {
@@ -93,7 +123,7 @@ public final class AuraVfx extends VfxInstance {
     @Override
     public void render(float partialTick) {
         WitherBoss wither = wither(this.witherId);
-        if (wither == null || wither.isInvisible()) {
+        if (wither == null || wither.isInvisible() || wither.isNoAi()) {
             return;
         }
         float strength = Mth.lerp(partialTick, this.strengthO, this.strength);
