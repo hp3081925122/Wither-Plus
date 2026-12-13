@@ -4,7 +4,6 @@ import com.witherplus.client.CameraShake;
 import com.witherplus.client.Draw;
 import com.witherplus.client.ScreenFx;
 import com.witherplus.client.VfxInstance;
-import com.witherplus.client.VfxManager;
 import com.witherplus.wither.WpMath;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
@@ -51,7 +50,7 @@ public final class BlackSunVfx extends VfxInstance {
             CameraShake.addAt(this.pos, 0.15F, 30.0F, 10);
         }
         if (this.age == end) {
-            VfxManager.add(new BurstVfx(this.ground.add(0.0, 1.0, 0.0), 9.0F, this.rgb, true));
+            this.spawnChild(new BurstVfx(this.ground.add(0.0, 1.0, 0.0), 9.0F, this.rgb, true));
             CameraShake.addAt(this.pos, 2.0F, 50.0F, 25);
             if (distanceToPlayer(this.pos) < 30.0) {
                 ScreenFx.flash(0.6F, Draw.mix(this.rgb, 0xFFFFFF, 0.5F));

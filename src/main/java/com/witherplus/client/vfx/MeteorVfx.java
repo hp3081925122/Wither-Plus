@@ -2,7 +2,6 @@ package com.witherplus.client.vfx;
 
 import com.witherplus.client.Draw;
 import com.witherplus.client.VfxInstance;
-import com.witherplus.client.VfxManager;
 import java.util.List;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
@@ -42,7 +41,7 @@ public final class MeteorVfx extends VfxInstance {
     protected void onTick() {
         for (int i = 0; i < this.count(); i++) {
             if (this.age == this.times[i]) {
-                VfxManager.add(new BurstVfx(this.impacts.get(i).add(0.0, 0.5, 0.0), this.radius, this.rgb, true));
+                this.spawnChild(new BurstVfx(this.impacts.get(i).add(0.0, 0.5, 0.0), this.radius, this.rgb, true));
             }
         }
     }

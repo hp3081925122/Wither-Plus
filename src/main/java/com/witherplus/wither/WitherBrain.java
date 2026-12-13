@@ -39,6 +39,7 @@ public final class WitherBrain {
     private boolean stageTwoReached;
     private boolean specialSummon;
     private boolean stageThreeReached;
+    private boolean noAiSuspended;
     @Nullable
     private WitherSkill current;
     @Nullable
@@ -68,14 +69,36 @@ public final class WitherBrain {
     }
 
     public boolean busy() {
-        return this.current != null;
+        return !this.wither.isNoAi() && this.current != null;
     }
 
     public boolean invulnerable() {
-        return this.current != null && this.current.invulnerable();
+        return !this.wither.isNoAi() && this.current != null && this.current.invulnerable();
+    }
+
+    public boolean hasActiveState() {
+        return this.current != null || !this.hazards.isEmpty() || !this.pending.isEmpty();
     }
 
     public void tick() {
+        // 凋灵处于 NoAI 状态时中止当前自定义技能与伤害区域，避免静止后继续施法或输出特效
+        if (this.wither.isNoAi()) {
+            if (!this.noAiSuspended) {
+                this.noAiSuspended = true;
+                boolean hadSkill = this.current != null;
+                int hazardCount = this.hazards.size() + this.pending.size();
+                this.abort();
+                this.logDebug("Wither {} entered NoAI state (hadSkill={}, clearedHazards={}), custom AI suspended", this.wither.getId(), hadSkill, hazardCount);
+            } else if (this.hasActiveState()) {
+                this.abort();
+            }
+            return;
+        }
+        if (this.noAiSuspended) {
+            this.noAiSuspended = false;
+            this.logDebug("Wither {} exited NoAI state at stage {}, resuming custom AI", this.wither.getId(), this.stage());
+            this.broadcastStage();
+        }
         ServerLevel level = this.level();
         this.hazards.addAll(this.pending);
         this.pending.clear();
@@ -191,6 +214,9 @@ public final class WitherBrain {
     }
 
     public boolean startSkill(SkillType type, @Nullable LivingEntity candidate) {
+        if (this.wither.isNoAi()) {
+            return false;
+        }
         this.target = candidate;
         double multiplier = 1.0;
         if (this.stage() == 3) {
@@ -220,6 +246,7 @@ public final class WitherBrain {
         }
         this.hazards.clear();
         this.pending.clear();
+        this.target = null;
     }
 
     @Nullable
@@ -337,7 +364,18 @@ public final class WitherBrain {
     }
 
     public void sendVfx(int type, CompoundTag data) {
+        if (this.wither.isNoAi()) {
+            return;
+        }
         WpNetwork.sendNear(this.level(), this.wither.getX(), this.wither.getY(), this.wither.getZ(), 160.0, new VfxPayload(type, this.wither.getId(), data));
+    }
+
+    private void logDebug(String message, Object... args) {
+        if (WpConfig.DEBUG_LOGGING.get()) {
+            WitherPlus.LOGGER.info(message, args);
+        } else {
+            WitherPlus.LOGGER.debug(message, args);
+        }
     }
 
     public void playSound(Vec3 pos, SoundEvent sound, float volume, float pitch) {

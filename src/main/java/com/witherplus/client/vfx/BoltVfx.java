@@ -2,7 +2,6 @@ package com.witherplus.client.vfx;
 
 import com.witherplus.client.Draw;
 import com.witherplus.client.VfxInstance;
-import com.witherplus.client.VfxManager;
 import com.witherplus.wither.WpMath;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -60,7 +59,7 @@ public final class BoltVfx extends VfxInstance {
             if (this.style == 1) {
                 radius = 2.2F;
             }
-            VfxManager.add(new BurstVfx(pos, radius, this.rgb, false));
+            this.spawnChild(new BurstVfx(pos, radius, this.rgb, false));
             this.lifetime = this.age;
         }
     }

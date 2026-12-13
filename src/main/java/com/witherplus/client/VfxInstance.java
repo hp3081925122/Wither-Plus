@@ -1,5 +1,7 @@
 package com.witherplus.client;
 
+import com.witherplus.WitherPlus;
+import com.witherplus.WpConfig;
 import com.witherplus.wither.WpMath;
 import javax.annotation.Nullable;
 import net.minecraft.client.Minecraft;
@@ -11,12 +13,53 @@ import net.minecraft.world.phys.Vec3;
 public abstract class VfxInstance {
     protected int age;
     protected int lifetime;
+    private int ownerWitherId = -1;
 
     protected VfxInstance(int lifetime) {
         this.lifetime = lifetime;
     }
 
+    public final VfxInstance owner(int witherId) {
+        this.ownerWitherId = witherId;
+        return this;
+    }
+
+    public final int ownerWitherId() {
+        return this.ownerWitherId;
+    }
+
+    public final boolean ownerNoAi() {
+        return isNoAiWither(this.ownerWitherId);
+    }
+
+    public static boolean isNoAiWither(int id) {
+        if (id < 0) {
+            return false;
+        }
+        WitherBoss wither = wither(id);
+        return wither != null && wither.isNoAi();
+    }
+
+    protected final void spawnChild(VfxInstance child) {
+        if (this.ownerNoAi()) {
+            return;
+        }
+        if (this.ownerWitherId >= 0) {
+            child.owner(this.ownerWitherId);
+        }
+        VfxManager.add(child);
+    }
+
     public boolean tick() {
+        // 所属凋灵进入 NoAI 时立即终止技能特效，停止渲染与后续子特效触发
+        if (this.ownerNoAi()) {
+            if (WpConfig.DEBUG_LOGGING.get()) {
+                WitherPlus.LOGGER.info("Cancelled client VFX {} for NoAI wither {}", this.getClass().getSimpleName(), this.ownerWitherId);
+            } else {
+                WitherPlus.LOGGER.debug("Cancelled client VFX {} for NoAI wither {}", this.getClass().getSimpleName(), this.ownerWitherId);
+            }
+            return false;
+        }
         this.age++;
         this.onTick();
         return this.age < this.lifetime;

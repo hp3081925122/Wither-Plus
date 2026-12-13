@@ -4,7 +4,6 @@ import com.witherplus.client.CameraShake;
 import com.witherplus.client.Draw;
 import com.witherplus.client.ScreenFx;
 import com.witherplus.client.VfxInstance;
-import com.witherplus.client.VfxManager;
 import com.witherplus.wither.WpMath;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
@@ -33,7 +32,7 @@ public final class BurstVfx extends VfxInstance {
         if (this.big) {
             Vec3 ground = new Vec3(this.pos.x, Draw.groundY(this.pos.x, this.pos.z, this.pos.y - 1.0), this.pos.z);
             if (Math.abs(ground.y - this.pos.y) < this.radius + 2.0) {
-                VfxManager.add(new ScorchVfx(ground, this.radius * 0.8F, 90, this.rgb));
+                this.spawnChild(new ScorchVfx(ground, this.radius * 0.8F, 90, this.rgb));
             }
             if (distanceToPlayer(this.pos) < this.radius * 2.0) {
                 ScreenFx.flash(0.3F, this.rgb);

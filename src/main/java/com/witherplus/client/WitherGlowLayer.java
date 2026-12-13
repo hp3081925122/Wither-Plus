@@ -24,7 +24,7 @@ public final class WitherGlowLayer extends RenderLayer<WitherBoss, WitherBossMod
 
     @Override
     public void render(PoseStack pose, MultiBufferSource buffers, int light, WitherBoss wither, float limbSwing, float limbSwingAmount, float partialTick, float ageInTicks, float netHeadYaw, float headPitch) {
-        if (!WpConfig.ENABLE_GLOW_LAYER.get() || wither.isInvisible()) {
+        if (!WpConfig.ENABLE_GLOW_LAYER.get() || wither.isInvisible() || wither.isNoAi()) {
             return;
         }
         int stage = WitherStageClient.stage(wither.getId());
