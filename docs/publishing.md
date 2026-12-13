@@ -54,3 +54,22 @@
 - 构建日志：`D:/AI临时文件/witherplus-release/build-0.1.1-<工程目录>.log`。
 - 公开接口显示 0.0.1 三个文件（9221895、9221930、9222621）均已审核通过。
 - 最后核对：Upload API 返回 HTTP 200 和文件 ID，只代表提交已接收，不表示审核通过；公开文件列表暂未出现 0.1.1。内置浏览器作者后台未登录（Unauthorized），未核对处理状态。
+
+## 2026-12-13 0.2.4 更新提交（Upload API）
+
+三个版本统一升级至 `0.2.4`，并接入前置库 `hpslib`（`[1.6.0,)`，CurseForge 登记为 `requiredDependency`）。通过官方 Upload API 提交，均为 Release，更新说明为完整英文 + 完整中文。
+
+| Minecraft / 加载器 | 显示名称 | 文件 ID | 标签 | 大小 | SHA-256 |
+| --- | --- | --- | --- | --- | --- |
+| 1.20.1 Forge | 1.20.1-forge-Wither Plus-0.2.4 | 10269217 | 1.20.1, Forge, Java 17, Client, Server | 200232 | `f6515811fd09d5127b0b760f108212c8e134f88a8dc5aefcd9e9a1bd15ca2169` |
+| 1.21.1 NeoForge | 1.21.1-neoforge-Wither Plus-0.2.4 | 10269218 | 1.21.1, NeoForge, Java 21, Client, Server | 196767 | `259e432e508554d195e5e8d0607a67b966ae4d949352cdc70524a118c193ea64` |
+| 26.1.2 NeoForge | 26.1.2-neoforge-Wither Plus-0.2.4 | 10269220 | 26.1.2, NeoForge, Java 25, Client, Server | 206678 | `6e5cb06e8dc8d7ea4d8ed95df06215879ab87c19cdf2a9192e95bb3612eb4805` |
+
+- 文件链接：
+  - https://www.curseforge.com/minecraft/mc-mods/wither-plus-soul-bone-and-black-sun/files/10269217
+  - https://www.curseforge.com/minecraft/mc-mods/wither-plus-soul-bone-and-black-sun/files/10269218
+  - https://www.curseforge.com/minecraft/mc-mods/wither-plus-soul-bone-and-black-sun/files/10269220
+- 依赖：`hpslib`（`requiredDependency`）。
+- 发布清单与响应：`D:/AI临时文件/凋零增强/release-0.2.4/release-manifest.json` 及 `upload-result-*.json`。
+- 更新内容：完整支持 `NoAI`（中止技能与伤害区、暂停全部客户端特效、解除后恢复）、炼狱凋零骷髅头加入功能方块创造栏、修复 `requireSpecialSkull` 与 `enhanceAll` 逻辑、接入 HPSlib（镜头震动/噪声贴图/主帧缓冲快照/光影包兼容）。
+- 状态：Upload API 均返回 HTTP 200 并取得文件 ID（`accepted; approval not checked`，尚待 CurseForge 审核）。
