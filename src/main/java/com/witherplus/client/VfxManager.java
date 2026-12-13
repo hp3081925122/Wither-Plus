@@ -70,8 +70,19 @@ public final class VfxManager {
         ScreenFx.tick();
     }
 
+    public static void renderShader(RenderLevelStageEvent.AfterTranslucentParticles event) {
+        if (!ShaderCompat.active() || INSTANCES.isEmpty()) return;
+        float partialTick = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
+        Draw.setup(event.getLevelRenderState().cameraRenderState);
+        Draw.beginShaderFrame(event.getPoseStack().last().pose());
+        for (VfxInstance instance : INSTANCES) {
+            instance.render(partialTick);
+        }
+        Draw.endShaderFrame();
+    }
+
     public static void render(RenderLevelStageEvent.AfterLevel event) {
-        if (INSTANCES.isEmpty()) return;
+        if (ShaderCompat.active() || INSTANCES.isEmpty()) return;
         float partialTick = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
         if (WpConfig.DEBUG_LOGGING.get() && !renderLogged) {
             renderLogged = true;

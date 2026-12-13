@@ -23,7 +23,7 @@ import net.neoforged.neoforge.client.renderstate.RegisterRenderStateModifiersEve
 public final class ClientModEvents {
     private ClientModEvents() {}
     @SubscribeEvent
-    public static void onRegisterShaders(RegisterRenderPipelinesEvent event) { WpShaders.register(event); }
+    public static void onRegisterShaders(RegisterRenderPipelinesEvent event) { WpShaders.register(event); ShaderCompat.register(event); }
     @SubscribeEvent
     public static void onStateModifiers(RegisterRenderStateModifiersEvent event) {
         event.registerEntityModifier(WitherBossRenderer.class, (WitherBoss entity, WitherRenderState state) -> state.setRenderData(WitherVisualState.KEY, WitherVisualState.of(entity)));
