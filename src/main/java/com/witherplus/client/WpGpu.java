@@ -5,8 +5,8 @@ import com.mojang.blaze3d.buffers.Std140Builder;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.MeshData;
 import java.nio.ByteBuffer;
+import java.util.Optional;
 import java.util.OptionalDouble;
-import java.util.OptionalInt;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.DynamicUniformStorage;
 import org.joml.Matrix4f;
@@ -26,7 +26,7 @@ public final class WpGpu {
     public static void draw(MeshData mesh, int pipeline, Vector4f params, Vector4f tint, Vector4f flash, net.minecraft.resources.Identifier texture) {
         if (mesh == null) return;
         var mc = Minecraft.getInstance();
-        var target = mc.getMainRenderTarget();
+        var target = mc.gameRenderer.mainRenderTarget();
         var color = RenderSystem.outputColorTextureOverride != null ? RenderSystem.outputColorTextureOverride : target.getColorTextureView();
         var depth = RenderSystem.outputDepthTextureOverride != null ? RenderSystem.outputDepthTextureOverride : target.getDepthTextureView();
         float time = mc.level == null ? 0 : ((mc.level.getGameTime() % 24000L) + mc.getDeltaTracker().getGameTimeDeltaPartialTick(false)) / 24000.0F;
@@ -45,11 +45,11 @@ public final class WpGpu {
         encoder.writeToBuffer(vertices.slice(0, size), mesh.vertexBuffer());
         try (mesh) {
             var state = mesh.drawState();
-            var indices = RenderSystem.getSequentialBuffer(state.mode());
+            var indices = RenderSystem.getSequentialBuffer(state.primitiveTopology());
             var indexBuffer = indices.getBuffer(state.indexCount());
             var noise = NoiseTexture.textureView();
             var block = pipeline == Draw.Material.BLOCK.ordinal() ? mc.getTextureManager().getTexture(texture).getTextureView() : null;
-            try (var pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Wither Plus", color, OptionalInt.empty(), pipeline == WpShaders.SCREEN ? null : depth, OptionalDouble.empty())) {
+            try (var pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Wither Plus", color, Optional.empty(), pipeline == WpShaders.SCREEN ? null : depth, OptionalDouble.empty())) {
                 pass.setPipeline(WpShaders.pipeline(pipeline));
                 RenderSystem.bindDefaultUniforms(pass);
                 pass.setUniform("DynamicTransforms", transform);
@@ -61,9 +61,9 @@ public final class WpGpu {
                 } else {
                     pass.bindTexture("Sampler0", noise, RenderSystem.getSamplerCache().getRepeat(com.mojang.blaze3d.textures.FilterMode.LINEAR));
                 }
-                pass.setVertexBuffer(0, vertices);
+                pass.setVertexBuffer(0, vertices.slice(0, size));
                 pass.setIndexBuffer(indexBuffer, indices.type());
-                pass.drawIndexed(0, 0, state.indexCount(), 1);
+                pass.drawIndexed(state.indexCount(), 1, 0, 0, 0);
             }
         }
     }

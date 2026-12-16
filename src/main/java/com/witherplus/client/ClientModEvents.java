@@ -8,7 +8,7 @@ import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.WitherBossRenderer;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.client.renderer.entity.state.WitherRenderState;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.boss.wither.WitherBoss;
@@ -33,7 +33,7 @@ public final class ClientModEvents {
     }
     @SubscribeEvent
     public static void onAddLayers(EntityRenderersEvent.AddLayers event) {
-        if (event.getRenderer(EntityType.WITHER) instanceof WitherBossRenderer renderer) {
+        if (event.getRenderer(EntityTypes.WITHER) instanceof WitherBossRenderer renderer) {
             ((LivingRendererAccessor) renderer).wp$addLayer(new WitherGlowLayer(renderer));
         } else {
             WitherPlus.LOGGER.warn("Wither renderer not found, glow layer skipped");

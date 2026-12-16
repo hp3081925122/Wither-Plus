@@ -73,7 +73,7 @@ public final class BoneCrownSkill extends WitherSkill {
     }
 
     private void summon(Vec3 point) {
-        WitherSkeleton skeleton = EntityType.WITHER_SKELETON.spawn(this.brain.level(), BlockPos.containing(point), EntitySpawnReason.MOB_SUMMONED);
+        WitherSkeleton skeleton = net.minecraft.world.entity.EntityTypes.WITHER_SKELETON.spawn(this.brain.level(), BlockPos.containing(point), EntitySpawnReason.MOB_SUMMONED);
         if (skeleton == null) {
             if (WpConfig.DEBUG_LOGGING.get()) {
                 WitherPlus.LOGGER.info("Bone crown failed to summon wither skeleton at {}", point);

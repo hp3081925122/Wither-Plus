@@ -1,13 +1,18 @@
 package com.witherplus.client;
 
+import com.mojang.blaze3d.PrimitiveTopology;
 import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.Tesselator;
+import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.VertexFormat;
+import it.unimi.dsi.fastutil.floats.FloatArrayList;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
@@ -16,11 +21,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
 import org.joml.Matrix4f;
-import java.util.LinkedHashSet;
-import java.util.Set;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.texture.OverlayTexture;
 
 public final class Draw {
     public enum Material {
@@ -67,6 +68,7 @@ public final class Draw {
     public static final Identifier BONE_SPIKE_MIDDLE = Identifier.fromNamespaceAndPath("witherplus", "textures/vfx/bone_spike_middle.png");
     public static final Identifier BONE_SPIKE_TIP = Identifier.fromNamespaceAndPath("witherplus", "textures/vfx/bone_spike_tip.png");
 
+    private static final ByteBufferBuilder SCRATCH = new ByteBufferBuilder(65536);
     private static BufferBuilder buffer;
     private static Material current;
     private static boolean hasNormal;
@@ -81,10 +83,10 @@ public final class Draw {
     private static Vec3 camUp = new Vec3(0.0, 1.0, 0.0);
     private static Identifier blockTexture = BONE_SPIKE_TIP;
     private static boolean shaderMode;
-    private static Matrix4f shaderMatrix;
-    private static MultiBufferSource.BufferSource shaderSource;
-    private static VertexConsumer shaderVc;
-    private static final Set<RenderType> SHADER_USED = new LinkedHashSet<>();
+    private static SubmitNodeCollector shaderCollector;
+    private static PoseStack shaderPose;
+    private static FloatArrayList shaderList;
+    private static final Map<RenderType, FloatArrayList> SHADER_BATCHES = new LinkedHashMap<>();
 
     private Draw() {
     }
@@ -117,23 +119,38 @@ public final class Draw {
         return begin(material);
     }
 
-    public static void beginShaderFrame(Matrix4f pose) {
+    public static void beginShaderFrame(SubmitNodeCollector collector, PoseStack poseStack) {
         shaderMode = true;
-        shaderMatrix = pose;
-        shaderSource = Minecraft.getInstance().renderBuffers().bufferSource();
-        SHADER_USED.clear();
+        shaderCollector = collector;
+        shaderPose = poseStack;
+        for (FloatArrayList list : SHADER_BATCHES.values()) {
+            list.clear();
+        }
     }
 
     public static void endShaderFrame() {
-        if (shaderSource != null) {
-            for (RenderType type : SHADER_USED) {
-                shaderSource.endBatch(type);
+        if (shaderCollector != null && shaderPose != null) {
+            for (Map.Entry<RenderType, FloatArrayList> entry : SHADER_BATCHES.entrySet()) {
+                FloatArrayList list = entry.getValue();
+                if (list.isEmpty()) {
+                    continue;
+                }
+                float[] data = list.toFloatArray();
+                list.clear();
+                shaderCollector.submitCustomGeometry(shaderPose, entry.getKey(), (pose, vc) -> {
+                    Matrix4f mat = pose.pose();
+                    for (int i = 0; i < data.length; i += 9) {
+                        vc.addVertex(mat, data[i], data[i + 1], data[i + 2])
+                                .setUv(data[i + 3], data[i + 4])
+                                .setColor(data[i + 5], data[i + 6], data[i + 7], data[i + 8])
+                                .setLight(0xF000F0);
+                    }
+                });
             }
         }
-        SHADER_USED.clear();
-        shaderVc = null;
-        shaderSource = null;
-        shaderMatrix = null;
+        shaderList = null;
+        shaderCollector = null;
+        shaderPose = null;
         shaderMode = false;
     }
 
@@ -143,8 +160,7 @@ public final class Draw {
             RenderType type = material == Material.BLOCK
                     ? ShaderCompat.solid(blockTexture)
                     : (material.additive ? ShaderCompat.additive(ShaderCompat.WHITE) : ShaderCompat.translucent(ShaderCompat.WHITE));
-            SHADER_USED.add(type);
-            shaderVc = shaderSource.getBuffer(type);
+            shaderList = SHADER_BATCHES.computeIfAbsent(type, ignored -> new FloatArrayList(256));
             return true;
         }
         current = material;
@@ -153,13 +169,14 @@ public final class Draw {
         if (hasNormal) {
             format = DefaultVertexFormat.POSITION_TEX_COLOR_NORMAL;
         }
-        buffer = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, format);
+        SCRATCH.clear();
+        buffer = new BufferBuilder(SCRATCH, PrimitiveTopology.QUADS, format);
         return true;
     }
 
     public static void end(float a, float b, float c, float d) {
         if (shaderMode) {
-            shaderVc = null;
+            shaderList = null;
             return;
         }
         com.mojang.blaze3d.vertex.MeshData mesh = buffer.build();
@@ -181,10 +198,17 @@ public final class Draw {
         float g = ((rgb >> 8) & 255) / 255.0F;
         float b = (rgb & 255) / 255.0F;
         if (shaderMode) {
-            shaderVc.addVertex(shaderMatrix, (float) (x - cx), (float) (y - cy), (float) (z - cz))
-                    .setUv(u, v)
-                    .setColor(r, g, b, Mth.clamp(alpha, 0.0F, 1.0F))
-                    .setLight(0xF000F0);
+            if (shaderList != null) {
+                shaderList.add((float) (x - cx));
+                shaderList.add((float) (y - cy));
+                shaderList.add((float) (z - cz));
+                shaderList.add(u);
+                shaderList.add(v);
+                shaderList.add(r);
+                shaderList.add(g);
+                shaderList.add(b);
+                shaderList.add(Mth.clamp(alpha, 0.0F, 1.0F));
+            }
             return;
         }
         VertexConsumer c = buffer.addVertex((float) (x - cx), (float) (y - cy), (float) (z - cz)).setUv(u, v).setColor(r, g, b, Mth.clamp(alpha, 0.0F, 1.0F));
@@ -412,7 +436,7 @@ public final class Draw {
         if (level == null) {
             return 1.0F;
         }
-        int packed = LevelRenderer.getLightCoords(level, BlockPos.containing(pos));
+        int packed = LightCoordsUtil.getLightCoords(level, BlockPos.containing(pos));
         int value = Math.max(LightCoordsUtil.block(packed), LightCoordsUtil.sky(packed) - level.getSkyDarken());
         return 0.25F + 0.75F * Mth.clamp(value / 15.0F, 0.0F, 1.0F);
     }

@@ -8,6 +8,7 @@ import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
 
 public final class VfxManager {
     private static final int MAX_INSTANCES = 256;
@@ -70,11 +71,11 @@ public final class VfxManager {
         ScreenFx.tick();
     }
 
-    public static void renderShader(RenderLevelStageEvent.AfterTranslucentParticles event) {
+    public static void renderShader(SubmitCustomGeometryEvent event) {
         if (!ShaderCompat.active() || INSTANCES.isEmpty()) return;
         float partialTick = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
         Draw.setup(event.getLevelRenderState().cameraRenderState);
-        Draw.beginShaderFrame(event.getPoseStack().last().pose());
+        Draw.beginShaderFrame(event.getSubmitNodeCollector(), event.getPoseStack());
         for (VfxInstance instance : INSTANCES) {
             instance.render(partialTick);
         }

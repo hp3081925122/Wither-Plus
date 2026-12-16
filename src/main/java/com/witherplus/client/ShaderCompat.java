@@ -5,6 +5,7 @@ import com.mojang.blaze3d.pipeline.ColorTargetState;
 import com.mojang.blaze3d.pipeline.DepthStencilState;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.platform.CompareOp;
+import com.witherplus.WitherPlus;
 import java.util.function.Function;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.rendertype.OutputTarget;
@@ -17,20 +18,20 @@ import org.hp.hpslib.render.vfx.HpsShaderCompat;
 
 // 光影包兼容与安全渲染类型入口：开光影时走粒子着色器派生管线，避免 spidereyes 通道丢色变白。
 public final class ShaderCompat {
-    public static final Identifier WHITE = HpsShaderCompat.WHITE_TEXTURE;
+    public static final Identifier WHITE = WitherPlus.id("textures/misc/white.png");
 
     private static final RenderPipeline ADDITIVE_PIPELINE = RenderPipelines.TRANSLUCENT_PARTICLE.toBuilder()
             .withLocation(Identifier.fromNamespaceAndPath("witherplus", "pipeline/shader_particle_additive"))
             .withColorTargetState(new ColorTargetState(BlendFunction.LIGHTNING))
             .withCull(false)
-            .withDepthStencilState(new DepthStencilState(CompareOp.LESS_THAN_OR_EQUAL, false))
+            .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false))
             .build();
 
     private static final RenderPipeline TRANSLUCENT_PIPELINE = RenderPipelines.TRANSLUCENT_PARTICLE.toBuilder()
             .withLocation(Identifier.fromNamespaceAndPath("witherplus", "pipeline/shader_particle_translucent"))
             .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
             .withCull(false)
-            .withDepthStencilState(new DepthStencilState(CompareOp.LESS_THAN_OR_EQUAL, false))
+            .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false))
             .build();
 
     private static final RenderPipeline SOLID_PIPELINE = RenderPipelines.OPAQUE_PARTICLE.toBuilder()
@@ -45,7 +46,6 @@ public final class ShaderCompat {
                     .useLightmap()
                     .setOutputTarget(OutputTarget.ITEM_ENTITY_TARGET)
                     .sortOnUpload()
-                    .bufferSize(8192)
                     .createRenderSetup()));
 
     private static final Function<Identifier, RenderType> TRANSLUCENT = Util.memoize(t -> RenderType.create(
@@ -55,7 +55,6 @@ public final class ShaderCompat {
                     .useLightmap()
                     .setOutputTarget(OutputTarget.ITEM_ENTITY_TARGET)
                     .sortOnUpload()
-                    .bufferSize(8192)
                     .createRenderSetup()));
 
     private static final Function<Identifier, RenderType> SOLID = Util.memoize(t -> RenderType.create(
@@ -64,7 +63,6 @@ public final class ShaderCompat {
                     .withTexture("Sampler0", t)
                     .useLightmap()
                     .setOutputTarget(OutputTarget.ITEM_ENTITY_TARGET)
-                    .bufferSize(8192)
                     .createRenderSetup()));
 
     private ShaderCompat() {

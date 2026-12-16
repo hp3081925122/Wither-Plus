@@ -3,6 +3,7 @@ package com.witherplus.client;
 import com.witherplus.WitherPlus;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -19,7 +20,7 @@ public final class ClientGameEvents {
     }
 
     @SubscribeEvent
-    public static void onRenderParticles(RenderLevelStageEvent.AfterTranslucentParticles event) {
+    public static void onSubmitCustomGeometry(SubmitCustomGeometryEvent event) {
         VfxManager.renderShader(event);
     }
 
