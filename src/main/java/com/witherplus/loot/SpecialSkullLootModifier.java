@@ -7,6 +7,8 @@ import com.witherplus.WitherPlus;
 import com.witherplus.WpConfig;
 import com.witherplus.item.WpItems;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
+import java.util.Optional;
+import net.minecraft.core.Holder;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.entity.SkullBlockEntity;
@@ -19,13 +21,13 @@ import net.neoforged.neoforge.common.loot.LootModifier;
 public class SpecialSkullLootModifier extends LootModifier {
     public static final MapCodec<SpecialSkullLootModifier> CODEC = RecordCodecBuilder.mapCodec(inst -> codecStart(inst).apply(inst, SpecialSkullLootModifier::new));
 
-    public SpecialSkullLootModifier(LootItemCondition[] conditions, int priority) {
-        super(conditions, priority);
+    public SpecialSkullLootModifier(Optional<Holder<LootItemCondition>> condition, int priority) {
+        super(condition, priority);
     }
 
     @Override
     protected ObjectArrayList<ItemStack> doApply(ObjectArrayList<ItemStack> generatedLoot, LootContext context) {
-        if (!(context.getOptionalParameter(LootContextParams.BLOCK_ENTITY) instanceof SkullBlockEntity skull) || !SpecialSummonTracker.isSpecial(skull)) return generatedLoot;
+        if (!(context.getOptional(LootContextParams.BLOCK_ENTITY) instanceof SkullBlockEntity skull) || !SpecialSummonTracker.isSpecial(skull)) return generatedLoot;
         int replaced = 0;
         for (int i = 0; i < generatedLoot.size(); i++) {
             ItemStack stack = generatedLoot.get(i);

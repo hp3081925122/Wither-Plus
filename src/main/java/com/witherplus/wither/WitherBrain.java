@@ -313,7 +313,7 @@ public final class WitherBrain {
             return;
         }
         entity.push(x * scale, y * scale, z * scale);
-        entity.hurtMarked = true;
+        entity.needsSync = true;
     }
 
     public static void pull(LivingEntity entity, Vec3 velocity) {
@@ -323,7 +323,7 @@ public final class WitherBrain {
         }
         entity.push(velocity.x * scale, velocity.y * scale, velocity.z * scale);
         entity.fallDistance = 0.0F;
-        entity.hurtMarked = true;
+        entity.needsSync = true;
     }
 
     public void knockFrom(LivingEntity victim, Vec3 from, double horizontal, double vertical) {

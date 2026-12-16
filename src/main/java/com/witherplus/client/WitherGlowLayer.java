@@ -27,10 +27,10 @@ public final class WitherGlowLayer extends RenderLayer<WitherRenderState, Wither
         float g = ((rgb >> 8) & 255) / 255.0F;
         float b = (rgb & 255) / 255.0F;
         float pulse = 0.75F + 0.25F * Mth.sin(state.ageInTicks * 0.12F);
-        collector.submitModel(getParentModel(), state, pose, RenderTypes.eyes(GLOW), 15728880, OverlayTexture.NO_OVERLAY, ARGB.colorFromFloat(1.0F, r * pulse, g * pulse, b * pulse), null, state.outlineColor, null);
+        collector.submitModel(getParentModel(), state, pose, RenderTypes.eyes(GLOW), 15728880, OverlayTexture.NO_OVERLAY, ARGB.colorFromFloat(1.0F, r * pulse, g * pulse, b * pulse), null, state.outlineColor);
         if (visual.rage() > 0.01F) {
             float k = visual.rage() * (0.55F + 0.45F * Mth.sin(state.ageInTicks * 0.3F));
-            collector.submitModel(getParentModel(), state, pose, RenderTypes.eyes(RAGE), 15728880, OverlayTexture.NO_OVERLAY, ARGB.colorFromFloat(1.0F, r * k, g * k, b * k), null, state.outlineColor, null);
+            collector.submitModel(getParentModel(), state, pose, RenderTypes.eyes(RAGE), 15728880, OverlayTexture.NO_OVERLAY, ARGB.colorFromFloat(1.0F, r * k, g * k, b * k), null, state.outlineColor);
         }
     }
 }

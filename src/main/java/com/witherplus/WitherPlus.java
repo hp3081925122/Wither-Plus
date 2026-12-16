@@ -31,7 +31,7 @@ public final class WitherPlus {
     public static final Logger LOGGER = LogUtils.getLogger();
 
     public WitherPlus(IEventBus modBus, ModContainer container) {
-        container.registerConfig(ModConfig.Type.COMMON, WpConfig.COMMON_SPEC);
+        container.registerConfig(ModConfig.Type.LOCAL, WpConfig.COMMON_SPEC);
         container.registerConfig(ModConfig.Type.CLIENT, WpConfig.CLIENT_SPEC);
         modBus.addListener(WpNetwork::register);
         WpItems.register(modBus);

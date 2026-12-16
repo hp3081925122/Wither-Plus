@@ -11,12 +11,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(GameRenderer.class)
 public abstract class GameRendererMixin {
     @Inject(method = "render", at = @At("HEAD"))
-    private void wp$beginFrame(net.minecraft.client.DeltaTracker tracker, boolean advanceGameTime, CallbackInfo ci) {
+    private void wp$beginFrame(CallbackInfo ci) {
         com.witherplus.client.WpGpu.beginFrame();
     }
 
     @Inject(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/render/GuiRenderer;render()V"))
-    private void wp$screenEffects(net.minecraft.client.DeltaTracker tracker, boolean advanceGameTime, CallbackInfo ci) {
+    private void wp$screenEffects(CallbackInfo ci) {
         if (Minecraft.getInstance().level != null) ScreenFx.render();
     }
 }

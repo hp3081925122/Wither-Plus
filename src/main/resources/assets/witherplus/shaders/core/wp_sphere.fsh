@@ -1,6 +1,7 @@
 #version 330
+#extension GL_ARB_separate_shader_objects : require
 
-#moj_import <minecraft:dynamictransforms.glsl>
+#include <minecraft:dynamictransforms.glsl>
 
 layout(std140) uniform WpUniforms {
     vec4 WpParams;
@@ -13,12 +14,12 @@ layout(std140) uniform WpUniforms {
 
 uniform sampler2D Sampler0;
 
-in vec2 texCoord0;
-in vec4 vertexColor;
-in vec3 viewNormal;
-in vec3 viewDir;
+layout(location = 0) in vec2 texCoord0;
+layout(location = 1) in vec4 vertexColor;
+layout(location = 2) in vec3 viewNormal;
+layout(location = 3) in vec3 viewDir;
 
-out vec4 fragColor;
+layout(location = 0) out vec4 fragColor;
 
 void main() {
     float t = GameTime * 1200.0;
